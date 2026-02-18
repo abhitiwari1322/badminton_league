@@ -1,0 +1,85 @@
+<h1>Players</h1>
+
+<div class="players-list">
+  <% if @players.any? %>
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Country</th>
+          <th>Gender</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @players.each do |player| %>
+          <tr>
+            <td><%= link_to player.name, v1_player_path(player) %></td>
+            <td><%= player.country %></td>
+            <td><%= player.gender %></td>
+            <td>
+              <%= link_to "Edit", edit_v1_player_path(player), class: "btn secondary" %>
+            <!--   <%= button_to "Delete", v1_player_path(player), method: :delete, data: { confirm: "Are you sure?" }, class: "btn", form: { style: "display:inline" } %> -->
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p>No players found.</p>
+  <% end %>
+</div>
+
+<div class="actions" style="margin-top: 1rem;">
+  <button id="new-player-form-btn" type="button" class="btn" onclick="(function(){var c=document.getElementById('new-player-form-container'); if(!c) return; c.style.display = (c.style.display === 'none' || c.style.display === '') ? 'block' : 'none';})();">Create player</button>
+  <%= link_to "Home", root_path, class: "btn secondary", style: "margin-left: 0.5rem;" %>
+</div>
+
+<div id="new-player-form-container" style="display: none; margin-top: 1rem;">
+  <%= render "form", player: (@player || Player.new) %>
+</div>
+
+<script>
+  (function() {
+    function initNewPlayerForm() {
+      var toggleBtn = document.getElementById("new-player-form-btn");
+      var formContainer = document.getElementById("new-player-form-container");
+      var cancelBtn = document.getElementById("cancel-new-player");
+
+      if (!toggleBtn || !formContainer) return;
+
+      // avoid attaching duplicate listeners
+      if (toggleBtn._initialized) return;
+      toggleBtn._initialized = true;
+
+      toggleBtn.addEventListener("click", function() {
+        formContainer.style.display = formContainer.style.display === "none" ? "block" : "none";
+      });
+
+      if (cancelBtn) {
+        cancelBtn.addEventListener("click", function() {
+          formContainer.style.display = "none";
+        });
+      }
+    }
+
+    if (window.Turbo && Turbo.supported) {
+      document.addEventListener("turbo:load", initNewPlayerForm);
+    }
+    // turbolinks fallback
+    document.addEventListener("turbolinks:load", initNewPlayerForm);
+    // normal load
+    document.addEventListener("DOMContentLoaded", initNewPlayerForm);
+  })();
+</script>
+<style>
+  .table {
+    width: 100%;
+    border-collapse: collapse;
+    border: 1px solid #ddd;
+  }
+  .table th, .table td {
+    border: 1px solid #ddd;
+    padding: 0.5rem;
+  }
+</style>

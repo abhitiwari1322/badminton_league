@@ -1,0 +1,113 @@
+<%= form_with model: [:v1, game], local: true do |f| %>
+  <% if game.errors.any? %>
+    <div class="form-errors" role="alert" style="color: #b00020; margin-bottom: 0.75rem;">
+      <h4><%= pluralize(game.errors.count, "error") %> prevented this match from being saved:</h4>
+      <ul>
+        <% game.errors.full_messages.each do |msg| %>
+          <li><%= msg %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div>
+    <%= f.label :player1_id, "Player 1" %><br>
+    <%= f.collection_select :player1_id, Player.all, :id, :name, prompt: "Select player 1", required: true %>
+  </div>
+
+  <div>
+    <%= f.label :player2_id, "Player 2" %><br>
+    <%= f.collection_select :player2_id, Player.all, :id, :name, prompt: "Select player 2", required: true %>
+  </div>
+
+  <div>
+    <%= f.label :event_date, "Event date" %><br>
+    <%= f.datetime_local_field :event_date %>
+  </div>
+
+  <div>
+    <% if game.persisted? %>
+      <%= f.label :winner_id, "Winner" %><br>
+      <%= f.select :winner_id, [], { prompt: "Select winner (choose players above)" }, id: "game_winner_id", data: { current_winner: game.winner_id } %>
+    <% end %>
+  </div>
+
+  <div>
+    <%= f.label :status %><br>
+    <%= f.select :status, Game.statuses.keys.map { |s| [s.humanize, s] }, prompt: "Select status" %>
+  </div>
+
+  <div style="margin-top: 0.5rem;">
+    <%= f.submit(game.persisted? ? "Update" : "Create", class: "btn") %>
+    <button type="button" id="cancel-new-game" class="btn secondary" onclick="(function(){var c=document.getElementById('new-game-form-container'); if(c) c.style.display='none';})();">Cancel</button>
+  </div>
+<% end %>
+
+<script>
+  (function() {
+    function updateWinnerOptions() {
+      var p1Select = document.getElementById("game_player1_id");
+      var p2Select = document.getElementById("game_player2_id");
+      var winnerSelect = document.getElementById("game_winner_id");
+      if (!winnerSelect || !p1Select || !p2Select) return;
+
+      var p1Id = p1Select.value;
+      var p2Id = p2Select.value;
+      var p1Name = p1Select.options[p1Select.selectedIndex] ? p1Select.options[p1Select.selectedIndex].text : null;
+      var p2Name = p2Select.options[p2Select.selectedIndex] ? p2Select.options[p2Select.selectedIndex].text : null;
+      var currentWinner = winnerSelect.dataset.currentWinner || "";
+
+      // Clear existing options
+      while (winnerSelect.options.length > 0) {
+        winnerSelect.remove(0);
+      }
+
+      // Add prompt
+      var promptOpt = document.createElement("option");
+      promptOpt.value = "";
+      promptOpt.text = "Select winner (choose players above)";
+      winnerSelect.appendChild(promptOpt);
+
+      if (p1Id) {
+        var o = document.createElement("option");
+        o.value = p1Id;
+        o.text = p1Name;
+        if (String(p1Id) === String(currentWinner)) o.selected = true;
+        winnerSelect.appendChild(o);
+      }
+      if (p2Id && p2Id !== p1Id) {
+        var o2 = document.createElement("option");
+        o2.value = p2Id;
+        o2.text = p2Name;
+        if (String(p2Id) === String(currentWinner)) o2.selected = true;
+        winnerSelect.appendChild(o2);
+      }
+
+      // If current winner is not one of the options, reset to prompt
+      var found = false;
+      for (var i = 0; i < winnerSelect.options.length; i++) {
+        if (winnerSelect.options[i].value === String(currentWinner)) { found = true; break; }
+      }
+      if (!found) winnerSelect.value = "";
+    }
+
+    function initWinnerBinding() {
+      var p1 = document.getElementById("game_player1_id");
+      var p2 = document.getElementById("game_player2_id");
+      if (!p1 || !p2) return;
+      if (p1._winner_bound) return;
+      p1._winner_bound = true;
+      p2._winner_bound = true;
+      p1.addEventListener("change", updateWinnerOptions);
+      p2.addEventListener("change", updateWinnerOptions);
+      // initialize immediately
+      updateWinnerOptions();
+    }
+
+    if (window.Turbo && Turbo.supported) {
+      document.addEventListener("turbo:load", initWinnerBinding);
+    }
+    document.addEventListener("turbolinks:load", initWinnerBinding);
+    document.addEventListener("DOMContentLoaded", initWinnerBinding);
+  })();
+</script>

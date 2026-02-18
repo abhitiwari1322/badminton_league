@@ -1,0 +1,16 @@
+<h1>Match details</h1>
+
+<p>
+  <strong>Players:</strong>
+  <%= @game.player1&.name || "—" %> vs <%= @game.player2&.name || "—" %>
+</p>
+
+<p>
+  <strong>Score:</strong> <%= "#{@game.player1_score || '–'} - #{@game.player2_score || '–'}" %><br>
+  <strong>Winner:</strong> <%= @game.winner&.name || "—" %><br>
+  <strong>Status:</strong> <%= @game.status %><br>
+  <strong>Played at:</strong> <%= @game.event_date.present? ? l(@game.event_date) : "—" %>
+</p>
+
+<%= link_to "Back to matches", v1_games_path, class: "btn" %>
+

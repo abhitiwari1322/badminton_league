@@ -1,0 +1,82 @@
+<h1>Matches</h1>
+
+<% if @games.any? %>
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Player 1</th>
+        <th>Player 2</th>
+        <th>Score</th>
+        <th>Winner</th>
+        <th>Status</th>
+        <th>Event date</th>
+        <th>Edit</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @games.each do |game| %>
+        <tr>
+          <td><%= game.player1&.name %></td>
+          <td><%= game.player2&.name %></td>
+          <td><%= "#{game.player1_score || '–'} - #{game.player2_score || '–'}" %></td>
+          <td><%= game.winner&.name || "—" %></td>
+          <td><%= game.status %></td>
+          <td><%= game.event_date.present? ? l(game.event_date) : "—" %></td>
+          <td><%= link_to "Edit", edit_v1_game_path(game), class: "btn secondary" %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% else %>
+  <p>No matches yet.</p>
+<% end %>
+
+<div class="actions" style="margin-top: 1rem;">
+  <button id="new-game-form-btn" type="button" class="btn" onclick="(function(){var c=document.getElementById('new-game-form-container'); if(!c) return; c.style.display = (c.style.display === 'none' || c.style.display === '') ? 'block' : 'none';})();">Create match</button>
+  <%= link_to "Home", root_path, class: "btn secondary", style: "margin-left: 0.5rem;" %>
+</div>
+
+<div id="new-game-form-container" style="display: none; margin-top: 1rem;">
+  <%= render "form", game: (defined?(game) && game) ? game : Game.new %>
+</div>
+
+<script>
+  (function() {
+    function initNewGameForm() {
+      var toggleBtn = document.getElementById("new-game-form-btn");
+      var formContainer = document.getElementById("new-game-form-container");
+      var cancelBtn = document.getElementById("cancel-new-game");
+
+      if (!toggleBtn || !formContainer) return;
+      if (toggleBtn._initialized) return;
+      toggleBtn._initialized = true;
+
+      toggleBtn.addEventListener("click", function() {
+        formContainer.style.display = formContainer.style.display === "none" ? "block" : "none";
+      });
+
+      if (cancelBtn) {
+        cancelBtn.addEventListener("click", function() {
+          formContainer.style.display = "none";
+        });
+      }
+    }
+
+    if (window.Turbo && Turbo.supported) {
+      document.addEventListener("turbo:load", initNewGameForm);
+    }
+    document.addEventListener("turbolinks:load", initNewGameForm);
+    document.addEventListener("DOMContentLoaded", initNewGameForm);
+  })();
+</script>
+<style>
+  .table {
+    width: 100%;
+    border-collapse: collapse;
+    border: 1px solid #ddd;
+  }
+  .table th, .table td {
+    border: 1px solid #ddd;
+    padding: 0.5rem;
+  }
+</style>

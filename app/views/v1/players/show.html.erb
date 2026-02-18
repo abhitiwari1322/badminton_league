@@ -1,0 +1,66 @@
+<h1>Player Name: <%= @player.name %></h1>
+
+<p>
+  <strong>Country:</strong> <%= @player.country.presence || "—" %><br>
+  <strong>Gender:</strong> <%= @player.gender.presence || "—" %><br>
+  <strong>Wins:</strong> <%= @wins.respond_to?(:count) ? @wins.count : Array(@wins).size %>
+</p>
+
+<div class="player-actions" style="margin: 1rem 0;">
+  <%= link_to "Edit player", edit_v1_player_path(@player), class: "btn secondary" %>
+  <%= link_to "Back to players", v1_players_path, class: "btn" %>
+</div>
+
+<h2>Matches</h2>
+<% if @games.any? %>
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Opponent</th>
+        <th>Score</th>
+        <th>Result</th>
+        <th>Status</th>
+        <th>Played at</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @games.each do |game| %>
+        <% opponent = game.player1_id == @player.id ? game.player2 : game.player1 %>
+        <tr>
+          <td><%= opponent&.name || "—" %></td>
+          <td><%= "#{game.player1_score || '–'} - #{game.player2_score || '–'}" %></td>
+          <td>
+            <% if game.winner_id.present? %>
+              <% if game.winner_id == @player.id %>
+                <span style="color:#16a34a; font-weight:600;">Win</span>
+              <% else %>
+                <span style="color:#dc2626; font-weight:600;">Loss</span>
+              <% end %>
+            <% else %>
+              — 
+            <% end %>
+          </td>
+          <td><%= game.status %></td>
+          <td><%= game.event_date.present? ? l(game.event_date) : "—" %></td>
+          <td><%= link_to "View", v1_game_path(game), class: "btn" %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% else %>
+  <p>No matches found for this player.</p>
+<% end %>
+
+<style>
+  .table {
+    width: 100%;
+    border-collapse: collapse;
+    border: 1px solid #ddd;
+  }
+  .table th, .table td {
+    border: 1px solid #ddd;
+    padding: 0.5rem;
+  }
+</style>
+
